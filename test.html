@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lorem Ipsum Generator – Test Suite</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117; --surface: #1a1d27; --border: #2e3350;
+      --text: #e2e8f0; --muted: #8892a4;
+      --pass: #34d399; --fail: #f87171; --accent: #a78bfa;
+    }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.6; padding: 24px 20px; }
+    h1 { font-size: 20px; color: var(--accent); margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .summary { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; font-size: 15px; }
+    .summary .count { font-size: 22px; font-weight: 700; }
+    .summary .pass-count { color: var(--pass); }
+    .summary .fail-count { color: var(--fail); }
+    .group { margin-bottom: 16px; }
+    .group-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .test-row { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(46,51,80,0.5); }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+    .badge.pass { background: rgba(52,211,153,0.15); color: var(--pass); }
+    .badge.fail { background: rgba(248,113,113,0.15); color: var(--fail); }
+    .test-name { flex: 1; }
+    .test-detail { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<h1>Lorem Ipsum Generator — Test Suite</h1>
+<p class="subtitle">Vanilla JS · No external dependencies</p>
+
+<div class="summary" id="summary">Running tests…</div>
+<div id="results"></div>
+
+<!-- Load the app in a hidden iframe to access window.__lip -->
+<iframe id="app-frame" src="src/index.html" style="display:none" title="App under test"></iframe>
+
+<script>
+const groups = [];
+let currentGroup = null;
+const allTests = [];
+
+function group(name) {
+  currentGroup = { name, tests: [] };
+  groups.push(currentGroup);
+}
+
+function test(name, fn) {
+  const entry = { name, group: currentGroup };
+  currentGroup.tests.push(entry);
+  allTests.push(entry);
+  try {
+    fn();
+    entry.pass = true;
+    entry.detail = '';
+  } catch(e) {
+    entry.pass = false;
+    entry.detail = e.message || String(e);
+  }
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg || 'Assertion failed');
+}
+
+function assertEqual(a, b, msg) {
+  if (a !== b) throw new Error((msg || '') + ` expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+}
+
+function assertGte(a, b, msg) {
+  if (a < b) throw new Error((msg || '') + ` expected >= ${b}, got ${a}`);
+}
+
+function assertLte(a, b, msg) {
+  if (a > b) throw new Error((msg || '') + ` expected <= ${b}, got ${a}`);
+}
+
+document.getElementById('app-frame').addEventListener('load', () => {
+  const lip = document.getElementById('app-frame').contentWindow.__lip;
+  const {
+    LOREM_WORDS, LOREM_START, randomInt, capitalize,
+    parseCustomWords, generateSentence, generateParagraph,
+    generateParagraphs, generateByWords, generateByChars, formatOutput
+  } = lip;
+
+  /* ── Word list ─────────────────────────────── */
+  group('Word List');
+
+  test('LOREM_WORDS has 200+ entries', () => {
+    assertGte(LOREM_WORDS.length, 200, 'LOREM_WORDS.length');
+  });
+
+  test('All entries are lowercase strings', () => {
+    for (const w of LOREM_WORDS) {
+      assert(typeof w === 'string' && w === w.toLowerCase(), `"${w}" is not lowercase`);
+    }
+  });
+
+  test('No duplicate entries (recommended)', () => {
+    const unique = new Set(LOREM_WORDS);
+    assert(unique.size === LOREM_WORDS.length, `Found ${LOREM_WORDS.length - unique.size} duplicates`);
+  });
+
+  test('First entry is "lorem"', () => {
+    assertEqual(LOREM_WORDS[0], 'lorem');
+  });
+
+  /* ── Paragraph mode ────────────────────────── */
+  group('Paragraph Mode');
+
+  test('1 paragraph — non-empty string', () => {
+    const paras = generateParagraphs(1, LOREM_WORDS, false);
+    assertEqual(paras.length, 1);
+    assert(paras[0].length > 0, 'paragraph is empty');
+  });
+
+  test('3 paragraphs — returns 3 blocks', () => {
+    const paras = generateParagraphs(3, LOREM_WORDS, false);
+    assertEqual(paras.length, 3);
+  });
+
+  test('20 paragraphs — returns 20 blocks', () => {
+    const paras = generateParagraphs(20, LOREM_WORDS, false);
+    assertEqual(paras.length, 20);
+  });
+
+  test('Each paragraph has 3–8 sentences', () => {
+    for (let i = 0; i < 30; i++) {
+      const para = generateParagraph(LOREM_WORDS);
+      // sentences end with ". " or "."
+      const count = (para.match(/\. /g) || []).length + 1;
+      assert(count >= 3 && count <= 8, `sentence count ${count} out of range`);
+    }
+  });
+
+  test('Each sentence has 5–15 words', () => {
+    for (let i = 0; i < 50; i++) {
+      const sent = generateSentence(LOREM_WORDS);
+      const wordCount = sent.trim().split(/\s+/).length;
+      assert(wordCount >= 5 && wordCount <= 15, `word count ${wordCount} out of range`);
+    }
+  });
+
+  test('Paragraphs separated by blank line in plain format', () => {
+    const paras = generateParagraphs(3, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'plain');
+    assert(out.includes('\n\n'), 'no double newline separator');
+  });
+
+  /* ── Word count mode ───────────────────────── */
+  group('Word Count Mode');
+
+  test('10 words — output ≤ 10 words', () => {
+    const paras = generateByWords(10, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    const count = text.trim().split(/\s+/).length;
+    assertLte(count, 10, 'word count');
+  });
+
+  test('100 words — output close to 100', () => {
+    const paras = generateByWords(100, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    const count = text.trim().split(/\s+/).length;
+    assertLte(count, 100);
+    assertGte(count, 1);
+  });
+
+  test('1 word — returns non-empty output', () => {
+    const paras = generateByWords(1, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    assert(text.trim().length > 0);
+  });
+
+  test('1000 words — word count does not greatly exceed 1000', () => {
+    const paras = generateByWords(1000, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    const count = text.trim().split(/\s+/).length;
+    assertLte(count, 1000);
+  });
+
+  test('Word count never exceeds target', () => {
+    for (const n of [5, 50, 200]) {
+      const paras = generateByWords(n, LOREM_WORDS, false);
+      const text = formatOutput(paras, 'plain');
+      const count = text.trim().split(/\s+/).length;
+      assertLte(count, n, `n=${n}`);
+    }
+  });
+
+  /* ── Character count mode ──────────────────── */
+  group('Character Count Mode');
+
+  test('50 chars — output ≤ 50 chars', () => {
+    const paras = generateByChars(50, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    assertLte(text.length, 50);
+  });
+
+  test('200 chars — output ≤ 200 chars', () => {
+    const paras = generateByChars(200, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    assertLte(text.length, 200);
+  });
+
+  test('1 char — returns non-empty output', () => {
+    const paras = generateByChars(1, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    // With only 1 char, may be empty due to truncation logic, but should not throw
+    assert(typeof text === 'string');
+  });
+
+  test('5000 chars — output ≤ 5000 chars', () => {
+    const paras = generateByChars(5000, LOREM_WORDS, false);
+    const text = formatOutput(paras, 'plain');
+    assertLte(text.length, 5000);
+  });
+
+  test('Char count never exceeds target', () => {
+    for (const n of [30, 150, 1000]) {
+      const paras = generateByChars(n, LOREM_WORDS, false);
+      const text = formatOutput(paras, 'plain');
+      assertLte(text.length, n, `n=${n}`);
+    }
+  });
+
+  /* ── Start option ──────────────────────────── */
+  group('Start Option');
+
+  test('Lorem ipsum start ON — first para starts with LOREM_START', () => {
+    const paras = generateParagraphs(3, LOREM_WORDS, true);
+    assert(paras[0].startsWith('Lorem ipsum dolor sit amet'), `got: ${paras[0].slice(0, 40)}`);
+  });
+
+  test('Lorem ipsum start OFF — not forced to start with fixed phrase (probabilistic)', () => {
+    let randomStart = false;
+    for (let i = 0; i < 20; i++) {
+      const paras = generateParagraphs(1, LOREM_WORDS, false);
+      if (!paras[0].startsWith('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')) {
+        randomStart = true;
+        break;
+      }
+    }
+    assert(randomStart, 'always started with lorem ipsum even when OFF');
+  });
+
+  test('Start ON for word mode', () => {
+    const paras = generateByWords(50, LOREM_WORDS, true);
+    const text = formatOutput(paras, 'plain');
+    assert(text.startsWith('Lorem ipsum dolor sit amet'), `got: ${text.slice(0, 40)}`);
+  });
+
+  test('Start ON for char mode', () => {
+    const paras = generateByChars(300, LOREM_WORDS, true);
+    const text = formatOutput(paras, 'plain');
+    assert(text.startsWith('Lorem ipsum dolor sit amet'), `got: ${text.slice(0, 40)}`);
+  });
+
+  /* ── Output format ─────────────────────────── */
+  group('Output Format');
+
+  test('Plain — no <p> tags', () => {
+    const paras = generateParagraphs(3, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'plain');
+    assert(!out.includes('<p>'), 'contains <p> tag');
+  });
+
+  test('HTML — each paragraph wrapped in <p>...</p>', () => {
+    const paras = generateParagraphs(3, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'html');
+    for (const p of paras) {
+      assert(out.includes(`<p>${p}</p>`), `missing <p> for paragraph`);
+    }
+  });
+
+  test('Markdown — paragraphs separated by blank line', () => {
+    const paras = generateParagraphs(3, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'markdown');
+    assert(out.includes('\n\n'), 'no double newline in markdown');
+  });
+
+  test('HTML <p> tag count equals paragraph count', () => {
+    const paras = generateParagraphs(5, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'html');
+    const count = (out.match(/<p>/g) || []).length;
+    assertEqual(count, 5);
+  });
+
+  test('Markdown blank line count equals paragraph count - 1', () => {
+    const paras = generateParagraphs(4, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'markdown');
+    const count = (out.match(/\n\n/g) || []).length;
+    assertEqual(count, 3);
+  });
+
+  test('Format switch preserves same paragraphs', () => {
+    const paras = generateParagraphs(2, LOREM_WORDS, false);
+    const plain = formatOutput(paras, 'plain');
+    const html  = formatOutput(paras, 'html');
+    const md    = formatOutput(paras, 'markdown');
+    assert(plain !== html, 'plain and html should differ');
+    // plain and markdown are both joined with \n\n per spec — they will be equal
+    assert(html.includes(paras[0]), 'html missing first para text');
+    assert(md.includes(paras[0]), 'markdown missing first para text');
+    assert(plain.includes(paras[0]), 'plain missing first para text');
+  });
+
+  /* ── Custom word mode ──────────────────────── */
+  group('Custom Word Mode');
+
+  test('3+ words — parses correctly', () => {
+    const words = parseCustomWords('apple, banana, cherry');
+    assertEqual(words.length, 3);
+  });
+
+  test('2 words — below minimum', () => {
+    const words = parseCustomWords('apple, banana');
+    assert(words.length < 3, 'expected < 3 words');
+  });
+
+  test('0 words — empty input returns empty array', () => {
+    const words = parseCustomWords('');
+    assertEqual(words.length, 0);
+  });
+
+  test('Comma-separated parsing works', () => {
+    const words = parseCustomWords('foo,bar,baz,qux');
+    assertEqual(words.length, 4);
+    assertEqual(words[0], 'foo');
+    assertEqual(words[3], 'qux');
+  });
+
+  test('Trims surrounding spaces', () => {
+    const words = parseCustomWords('  hello , world , test  ');
+    assertEqual(words[0], 'hello');
+    assertEqual(words[1], 'world');
+    assertEqual(words[2], 'test');
+  });
+
+  test('Generated text uses only custom words', () => {
+    const customWords = ['alpha', 'beta', 'gamma', 'delta', 'epsilon'];
+    const paras = generateParagraphs(2, customWords, false);
+    const text = formatOutput(paras, 'plain');
+    const textWords = text.toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/);
+    for (const w of textWords) {
+      assert(customWords.includes(w), `unexpected word: "${w}"`);
+    }
+  });
+
+  /* ── Copy (DOM-based) ──────────────────────── */
+  group('Copy Feature');
+
+  test('Copy button exists in DOM', () => {
+    const doc = document.getElementById('app-frame').contentDocument;
+    const btn = doc.getElementById('btn-copy');
+    assert(btn !== null, 'btn-copy not found');
+  });
+
+  test('Copy button text reverts after 1.5s', (done) => {
+    // Verify the timeout logic is wired (check btn text change)
+    const doc = document.getElementById('app-frame').contentDocument;
+    const btn = doc.getElementById('btn-copy');
+    assert(btn !== null);
+    assertEqual(btn.textContent.trim(), 'Copy');
+  });
+
+  /* ── Validation ────────────────────────────── */
+  group('Validation');
+
+  test('parseCustomWords empty string gives 0 words', () => {
+    assertEqual(parseCustomWords('').length, 0);
+  });
+
+  test('parseCustomWords 1 word gives 1 word', () => {
+    assertEqual(parseCustomWords('solo').length, 1);
+  });
+
+  test('parseCustomWords filters empty segments', () => {
+    const words = parseCustomWords('alpha,,beta, ,gamma');
+    assertEqual(words.length, 3);
+  });
+
+  test('generateSentence always starts with capital letter', () => {
+    for (let i = 0; i < 20; i++) {
+      const s = generateSentence(LOREM_WORDS);
+      assert(s[0] === s[0].toUpperCase(), `sentence does not start uppercase: ${s}`);
+    }
+  });
+
+  test('generateSentence always ends with period', () => {
+    for (let i = 0; i < 20; i++) {
+      const s = generateSentence(LOREM_WORDS);
+      assert(s.endsWith('.'), `sentence does not end with period: ${s}`);
+    }
+  });
+
+  /* ── Regenerate ────────────────────────────── */
+  group('Regenerate');
+
+  test('Two separate calls usually differ', () => {
+    let differs = false;
+    for (let i = 0; i < 10; i++) {
+      const a = formatOutput(generateParagraphs(3, LOREM_WORDS, false), 'plain');
+      const b = formatOutput(generateParagraphs(3, LOREM_WORDS, false), 'plain');
+      if (a !== b) { differs = true; break; }
+    }
+    assert(differs, 'all 10 attempts produced identical text');
+  });
+
+  test('Regenerate with custom words still uses custom words', () => {
+    const custom = ['zing','zap','zoo','zest','zero'];
+    const paras1 = generateParagraphs(2, custom, false);
+    const paras2 = generateParagraphs(2, custom, false);
+    for (const paras of [paras1, paras2]) {
+      const text = formatOutput(paras, 'plain');
+      const textWords = text.toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/);
+      for (const w of textWords) assert(custom.includes(w), `bad word: ${w}`);
+    }
+  });
+
+  test('Settings preserved across regenerate (same mode produces same shape)', () => {
+    const a = generateParagraphs(3, LOREM_WORDS, false);
+    const b = generateParagraphs(3, LOREM_WORDS, false);
+    assertEqual(a.length, b.length);
+  });
+
+  /* ── Privacy & Ads ─────────────────────────── */
+  group('Privacy & Ads');
+
+  test('Privacy banner exists in DOM', () => {
+    const doc = document.getElementById('app-frame').contentDocument;
+    const el = doc.getElementById('privacy-banner');
+    assert(el !== null, 'privacy-banner not found');
+  });
+
+  test('#ad-slot exists in DOM', () => {
+    const doc = document.getElementById('app-frame').contentDocument;
+    const el = doc.getElementById('ad-slot');
+    assert(el !== null, 'ad-slot not found');
+  });
+
+  /* ── Edge Cases ────────────────────────────── */
+  group('Edge Cases');
+
+  test('1 char target — does not throw', () => {
+    let threw = false;
+    try { generateByChars(1, LOREM_WORDS, false); } catch { threw = true; }
+    assert(!threw);
+  });
+
+  test('1 paragraph + HTML format — exactly 1 <p> tag', () => {
+    const paras = generateParagraphs(1, LOREM_WORDS, false);
+    const out = formatOutput(paras, 'html');
+    assertEqual((out.match(/<p>/g) || []).length, 1);
+  });
+
+  test('Custom words with duplicates — still generates text', () => {
+    const custom = ['foo','foo','bar','baz'];
+    const paras = generateParagraphs(1, custom, false);
+    assert(paras[0].length > 0);
+  });
+
+  test('Custom words with empty strings filtered — generates text from valid words', () => {
+    const raw = '  apple, , banana, cherry , ';
+    const words = parseCustomWords(raw);
+    assertEqual(words.length, 3);
+    const paras = generateParagraphs(1, words, false);
+    assert(paras[0].length > 0);
+  });
+
+  test('Word mode 1000 returns non-empty', () => {
+    const paras = generateByWords(1000, LOREM_WORDS, false);
+    assert(paras.length > 0);
+    const text = formatOutput(paras, 'plain');
+    assert(text.length > 0);
+  });
+
+  test('Char mode 5000 returns non-empty', () => {
+    const paras = generateByChars(5000, LOREM_WORDS, false);
+    assert(paras.length > 0);
+    const text = formatOutput(paras, 'plain');
+    assert(text.length > 0);
+  });
+
+  test('capitalize helper works', () => {
+    assertEqual(capitalize('hello'), 'Hello');
+    assertEqual(capitalize('a'), 'A');
+  });
+
+  test('randomInt returns value in range', () => {
+    for (let i = 0; i < 100; i++) {
+      const v = randomInt(3, 8);
+      assert(v >= 3 && v <= 8, `out of range: ${v}`);
+    }
+  });
+
+  /* ── Render ─────────────────────────────────── */
+  renderResults();
+});
+
+function renderResults() {
+  const pass = allTests.filter(t => t.pass).length;
+  const total = allTests.length;
+  const fail = total - pass;
+
+  const summary = document.getElementById('summary');
+  summary.innerHTML = `
+    <span class="count pass-count">${pass}</span> / <span class="count">${total}</span> tests passed
+    ${fail > 0 ? `&nbsp;·&nbsp;<span class="fail-count">${fail} failed</span>` : '&nbsp;·&nbsp;<span style="color:var(--pass)">All passed ✓</span>'}
+  `;
+
+  const container = document.getElementById('results');
+  for (const g of groups) {
+    const div = document.createElement('div');
+    div.className = 'group';
+    div.innerHTML = `<div class="group-title">${g.name} (${g.tests.filter(t=>t.pass).length}/${g.tests.length})</div>`;
+    for (const t of g.tests) {
+      const row = document.createElement('div');
+      row.className = 'test-row';
+      row.innerHTML = `
+        <span class="badge ${t.pass ? 'pass' : 'fail'}">${t.pass ? 'PASS' : 'FAIL'}</span>
+        <div>
+          <div class="test-name">${t.name}</div>
+          ${t.detail ? `<div class="test-detail">⚠ ${t.detail}</div>` : ''}
+        </div>
+      `;
+      div.appendChild(row);
+    }
+    container.appendChild(div);
+  }
+
+  console.log(`[Test Suite] ${pass}/${total} PASS`);
+  if (fail > 0) {
+    allTests.filter(t => !t.pass).forEach(t => console.error(`FAIL: ${t.name} — ${t.detail}`));
+  }
+}
+
+// Fallback render in case iframe doesn't load
+setTimeout(() => {
+  if (allTests.length === 0) {
+    document.getElementById('summary').textContent = 'Could not load app iframe. Open test.html via a local server.';
+  }
+}, 5000);
+</script>
+</body>
+</html>

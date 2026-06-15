@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lorem Ipsum Generator – Paragraph, Word &amp; Character Placeholder Text</title>
+  <meta name="description" content="Generate Lorem Ipsum placeholder text by paragraph, word count, or character count. Switch between plain text, HTML, and Markdown output. Start with classic &quot;Lorem ipsum...&quot; or random. Runs entirely in your browser." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://lorem-ipsum-generator-adt.pages.dev/" />
+  <meta property="og:title" content="Lorem Ipsum Generator – Paragraph, Word &amp; Character Placeholder Text" />
+  <meta property="og:description" content="Generate Lorem Ipsum placeholder text by paragraph, word count, or character count. Switch between plain text, HTML, and Markdown output. Start with classic &quot;Lorem ipsum...&quot; or random. Runs entirely in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lorem-ipsum-generator-adt.pages.dev/" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Lorem Ipsum Generator – Paragraph, Word &amp; Character Placeholder Text" />
+  <meta name="twitter:description" content="Generate Lorem Ipsum placeholder text by paragraph, word count, or character count. Switch between plain text, HTML, and Markdown output. Start with classic &quot;Lorem ipsum...&quot; or random. Runs entirely in your browser." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0f1117;
+      --surface:      #1a1d27;
+      --surface2:     #22263a;
+      --border:       #2e3350;
+      --text:         #e2e8f0;
+      --muted:        #8892a4;
+      --accent:       #8b5cf6;
+      --accent-light: #a78bfa;
+      --accent-dim:   rgba(139,92,246,0.12);
+      --error:        #f87171;
+      --error-dim:    rgba(248,113,113,0.10);
+      --error-border: rgba(248,113,113,0.30);
+      --radius: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Privacy banner ─────────────────────────────── */
+    .privacy-banner {
+      background: linear-gradient(90deg, #1e1b4b, #2e1065);
+      border-bottom: 1px solid #4c1d95;
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #c4b5fd;
+      letter-spacing: 0.01em;
+    }
+
+    .privacy-banner button {
+      margin-left: 16px;
+      background: transparent;
+      border: 1px solid rgba(196,181,253,0.4);
+      border-radius: 4px;
+      color: #c4b5fd;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      padding: 2px 7px;
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--accent-light);
+      letter-spacing: -0.4px;
+    }
+
+    .logo span {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+
+    /* ── Main layout ─────────────────────────────────── */
+    main {
+      flex: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Card base ───────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Radio groups ────────────────────────────────── */
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 110px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .radio-group input[type="radio"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* ── Number input ────────────────────────────────── */
+    .amount-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .number-input {
+      width: 90px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .number-input:focus { border-color: var(--accent); }
+    .number-input.error { border-color: var(--error); }
+
+    .amount-unit {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: var(--error);
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── Toggle / checkbox ───────────────────────────── */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-row label {
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* ── Custom words area ───────────────────────────── */
+    #custom-words-area {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #custom-words-area.visible { display: flex; }
+
+    .custom-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .custom-input:focus { border-color: var(--accent); }
+    .custom-input.error { border-color: var(--error); }
+
+    .custom-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── Buttons ─────────────────────────────────────── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent-light); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-light);
+      border-color: var(--accent-light);
+      color: #fff;
+    }
+
+    /* ── Output area ─────────────────────────────────── */
+    .output-textarea {
+      width: 100%;
+      min-height: 260px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 14px;
+      line-height: 1.8;
+      padding: 14px 16px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .output-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .output-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      padding: 7px 18px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+      min-width: 70px;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent-light); }
+
+    .copy-btn.copied {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ── EthicalAds ──────────────────────────────────── */
+    .ea-container {
+      min-height: 90px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent-light); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .field-label { min-width: 80px; }
+      .output-textarea { min-height: 200px; }
+    }
+
+    @media (max-width: 375px) {
+      main { padding: 16px 12px; }
+      .field-row { gap: 8px; }
+      .radio-group { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Privacy guarantee banner -->
+<div class="privacy-banner" id="privacy-banner">
+  🔒 No data sent to server — everything runs in your browser
+  <button id="dismiss-banner" aria-label="Dismiss">×</button>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Lorem Ipsum Generator <span>Online Tool</span></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Settings card -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Settings</span>
+    </div>
+    <div class="card-body">
+
+      <!-- Generate mode -->
+      <div class="field-row">
+        <span class="field-label">Generate:</span>
+        <div class="radio-group" id="mode-group">
+          <label>
+            <input type="radio" name="mode" value="paragraphs" checked />
+            Paragraphs
+          </label>
+          <label>
+            <input type="radio" name="mode" value="words" />
+            Words
+          </label>
+          <label>
+            <input type="radio" name="mode" value="characters" />
+            Characters
+          </label>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div class="amount-row">
+        <span class="field-label">Amount:</span>
+        <input type="number" id="amount-input" class="number-input" value="3" min="1" max="20" />
+        <span class="amount-unit" id="amount-unit">paragraphs</span>
+        <span class="error-msg" id="amount-error">Enter a value between 1 and 20</span>
+      </div>
+
+      <!-- Lorem ipsum start toggle -->
+      <div class="check-row">
+        <input type="checkbox" id="lorem-start" checked />
+        <label for="lorem-start">Start with "Lorem ipsum dolor sit amet, consectetur adipiscing elit."</label>
+      </div>
+
+      <!-- Output format -->
+      <div class="field-row">
+        <span class="field-label">Output format:</span>
+        <div class="radio-group" id="format-group">
+          <label>
+            <input type="radio" name="format" value="plain" checked />
+            Plain Text
+          </label>
+          <label>
+            <input type="radio" name="format" value="html" />
+            HTML
+          </label>
+          <label>
+            <input type="radio" name="format" value="markdown" />
+            Markdown
+          </label>
+        </div>
+      </div>
+
+      <!-- Custom words -->
+      <div class="check-row">
+        <input type="checkbox" id="use-custom" />
+        <label for="use-custom">Use custom words</label>
+      </div>
+
+      <div id="custom-words-area">
+        <input
+          type="text"
+          id="custom-words-input"
+          class="custom-input"
+          placeholder="apple, banana, cherry, mango, grape, kiwi, …"
+        />
+        <span class="custom-hint">Enter words separated by commas (minimum 3 words)</span>
+        <span class="error-msg" id="custom-error">Enter at least 3 words</span>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-generate">Generate</button>
+        <button class="btn" id="btn-regenerate">Regenerate</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Output card -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Output</span>
+    </div>
+    <div class="card-body">
+      <textarea
+        id="output-area"
+        class="output-textarea"
+        readonly
+        placeholder="Click Generate to create placeholder text."
+      ></textarea>
+      <div class="output-footer">
+        <span class="output-meta" id="output-meta"></span>
+        <button class="copy-btn" id="btn-copy">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EthicalAds slot -->
+  <div
+    data-ea-publisher="devnestio"
+    data-ea-type="image"
+    id="ad-slot"
+    class="ea-container">
+  </div>
+
+</main>
+
+<footer>
+  <p>Lorem Ipsum Generator — 100% client-side · No data transmitted · No cookies used</p>
+</footer>
+
+<script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>
+
+<script>
+/* ── Word list (Cicero / De Finibus origin, 200+ unique words) ─── */
+const LOREM_WORDS = [
+  'lorem','ipsum','dolor','sit','amet','consectetur','adipiscing','elit',
+  'sed','do','eiusmod','tempor','incididunt','ut','labore','et','dolore',
+  'magna','aliqua','enim','ad','minim','veniam','quis','nostrud',
+  'exercitation','ullamco','laboris','nisi','aliquip','ex','ea','commodo',
+  'consequat','duis','aute','irure','in','reprehenderit','voluptate',
+  'velit','esse','cillum','eu','fugiat','nulla','pariatur','excepteur',
+  'sint','occaecat','cupidatat','non','proident','sunt','culpa','qui',
+  'officia','deserunt','mollit','anim','id','est','laborum',
+  'perspiciatis','unde','omnis','iste','natus','error','voluptatem',
+  'accusantium','doloremque','laudantium','totam','rem','aperiam','eaque',
+  'ipsa','quae','ab','illo','inventore','veritatis','quasi','architecto',
+  'beatae','vitae','dicta','explicabo','nemo','ipsam','quia','voluptas',
+  'aspernatur','aut','odit','fugit','quo','minus','maxime','placeat',
+  'facere','possimus','assumenda','repellendus','temporibus','autem',
+  'quibusdam','officiis','debitis','rerum','necessitatibus','saepe',
+  'eveniet','voluptates','repudiandae','recusandae','itaque','earum',
+  'hic','tenetur','sapiente','delectus','reiciendis','voluptatibus',
+  'maiores','alias','perferendis','doloribus','asperiores','repellat',
+  'nihil','molestiae','consequatur','vel','illum','dolorem','eum',
+  'facilis','distinctio','nam','libero','tempore','cum','soluta','nobis',
+  'eligendi','optio','cumque','impedit','a','consequuntur','magni',
+  'dolores','eos','ratione','sequi','nesciunt','neque','porro','quisquam',
+  'adipisci','numquam','eius','modi','tempora','incidunt','magnam',
+  'aliquam','quaerat','minima','nostrum','exercitationem','ullam',
+  'corporis','suscipit','laboriosam','aliquid','commodi','iure','quam',
+  'quidem','provident','similique','culpae','blanditiis',
+  'praesentium','voluptatum','deleniti','atque','corrupti','quos',
+  'quas','molestias','excepturi','obcaecati','cupiditate',
+  'accusamus','declarant','sentire','potest','hominis','vita','optimum',
+  'bonum','finem','virtus','honestum','sapientia','prudentia','iustitia',
+  'fortitudo','temperantia','amicitia','patria','civitas','natura',
+  'ratio','animus','corpus','mens','sensus','veritas','scientia',
+  'philosophia','eloquentia','historia','poesis','musica','geometria',
+  'delectatio','utilitas','benevolentia','fidelitas','constantia',
+  'gravitas','modestia','parsimonia','liberalitas','magnificentia',
+  'magnanimitas','mansuetudo','comitas','verecundia','industria',
+  'diligentia','vigilantia','accuratio','perfectio','absolutio'
+];
+
+const LOREM_START = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
+
+/* ── Utilities ──────────────────────────────────────────── */
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function capitalize(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function parseCustomWords(input) {
+  return input
+    .split(',')
+    .map(w => w.trim().toLowerCase())
+    .filter(w => w.length > 0);
+}
+
+/* ── Text generation ─────────────────────────────────────── */
+function generateSentence(words) {
+  const len = randomInt(5, 15);
+  const result = [];
+  for (let i = 0; i < len; i++) {
+    result.push(words[randomInt(0, words.length - 1)]);
+  }
+  result[0] = capitalize(result[0]);
+  return result.join(' ') + '.';
+}
+
+function generateParagraph(words) {
+  const sentCount = randomInt(3, 8);
+  return Array.from({ length: sentCount }, () => generateSentence(words)).join(' ');
+}
+
+function generateParagraphs(count, words, startWithLorem) {
+  const paras = [];
+  for (let i = 0; i < count; i++) {
+    let para = generateParagraph(words);
+    if (i === 0 && startWithLorem) {
+      const sentences = para.split('. ');
+      sentences[0] = LOREM_START;
+      para = sentences.join('. ');
+      if (!para.endsWith('.')) para += '.';
+    }
+    paras.push(para);
+  }
+  return paras;
+}
+
+function generateByWords(targetWords, words, startWithLorem) {
+  const paras = [];
+  let totalWords = 0;
+
+  while (totalWords < targetWords) {
+    const remaining = targetWords - totalWords;
+    let para = generateParagraph(words);
+
+    if (paras.length === 0 && startWithLorem) {
+      const sentences = para.split('. ');
+      sentences[0] = LOREM_START;
+      para = sentences.join('. ');
+      if (!para.endsWith('.')) para += '.';
+    }
+
+    const paraWords = para.trim().split(/\s+/);
+    if (totalWords + paraWords.length <= targetWords) {
+      paras.push(para);
+      totalWords += paraWords.length;
+    } else {
+      const truncated = paraWords.slice(0, remaining);
+      truncated[0] = capitalize(truncated[0]);
+      let lastWord = truncated[truncated.length - 1];
+      if (!lastWord.endsWith('.')) truncated[truncated.length - 1] = lastWord + '.';
+      paras.push(truncated.join(' '));
+      totalWords += truncated.length;
+    }
+  }
+
+  return paras;
+}
+
+function generateByChars(targetChars, words, startWithLorem) {
+  const paras = [];
+  let totalChars = 0;
+
+  while (totalChars < targetChars) {
+    let para = generateParagraph(words);
+
+    if (paras.length === 0 && startWithLorem) {
+      const sentences = para.split('. ');
+      sentences[0] = LOREM_START;
+      para = sentences.join('. ');
+      if (!para.endsWith('.')) para += '.';
+    }
+
+    const separator = paras.length > 0 ? '\n\n' : '';
+    const totalWithPara = totalChars + separator.length + para.length;
+
+    if (totalWithPara <= targetChars) {
+      paras.push(para);
+      totalChars += separator.length + para.length;
+    } else {
+      const remaining = targetChars - totalChars - separator.length;
+      if (remaining > 0) {
+        const truncated = para.slice(0, remaining);
+        const lastDot = truncated.lastIndexOf('.');
+        const finalText = lastDot > 0 ? truncated.slice(0, lastDot + 1) : truncated;
+        if (finalText.length > 0) {
+          paras.push(finalText);
+          totalChars += separator.length + finalText.length;
+        }
+      }
+      break;
+    }
+  }
+
+  return paras;
+}
+
+/* ── Output formatting ───────────────────────────────────── */
+function formatOutput(paragraphs, format) {
+  switch (format) {
+    case 'plain':    return paragraphs.join('\n\n');
+    case 'html':     return paragraphs.map(p => `<p>${p}</p>`).join('\n');
+    case 'markdown': return paragraphs.join('\n\n');
+  }
+}
+
+/* ── State ───────────────────────────────────────────────── */
+let currentParagraphs = [];
+
+/* ── DOM refs ────────────────────────────────────────────── */
+const amountInput    = document.getElementById('amount-input');
+const amountUnit     = document.getElementById('amount-unit');
+const amountError    = document.getElementById('amount-error');
+const loremStart     = document.getElementById('lorem-start');
+const useCustom      = document.getElementById('use-custom');
+const customArea     = document.getElementById('custom-words-area');
+const customInput    = document.getElementById('custom-words-input');
+const customError    = document.getElementById('custom-error');
+const outputArea     = document.getElementById('output-area');
+const outputMeta     = document.getElementById('output-meta');
+const btnGenerate    = document.getElementById('btn-generate');
+const btnRegenerate  = document.getElementById('btn-regenerate');
+const btnCopy        = document.getElementById('btn-copy');
+
+/* ── Mode limits ─────────────────────────────────────────── */
+const MODE_CONFIG = {
+  paragraphs: { min: 1, max: 20,   unit: 'paragraphs' },
+  words:      { min: 1, max: 1000, unit: 'words' },
+  characters: { min: 1, max: 5000, unit: 'characters' },
+};
+
+function getMode() {
+  return document.querySelector('input[name="mode"]:checked').value;
+}
+
+function getFormat() {
+  return document.querySelector('input[name="format"]:checked').value;
+}
+
+/* ── Validation ──────────────────────────────────────────── */
+function validateAmount() {
+  const mode = getMode();
+  const cfg  = MODE_CONFIG[mode];
+  const val  = parseInt(amountInput.value, 10);
+  const ok   = !isNaN(val) && val >= cfg.min && val <= cfg.max;
+  amountInput.classList.toggle('error', !ok);
+  amountError.textContent = ok ? '' : `Enter a value between ${cfg.min} and ${cfg.max}`;
+  amountError.classList.toggle('visible', !ok);
+  return ok;
+}
+
+function validateCustom() {
+  if (!useCustom.checked) return true;
+  const words = parseCustomWords(customInput.value);
+  const ok = words.length >= 3;
+  customInput.classList.toggle('error', !ok);
+  customError.classList.toggle('visible', !ok);
+  return ok;
+}
+
+function updateButtonState() {
+  const disabled = !validateAmount() || !validateCustom();
+  btnGenerate.disabled   = disabled;
+  btnRegenerate.disabled = disabled;
+}
+
+/* ── Mode switch ─────────────────────────────────────────── */
+document.querySelectorAll('input[name="mode"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const cfg = MODE_CONFIG[getMode()];
+    amountUnit.textContent = cfg.unit;
+    amountInput.min = cfg.min;
+    amountInput.max = cfg.max;
+    amountInput.value = getMode() === 'paragraphs' ? 3 : getMode() === 'words' ? 100 : 500;
+    validateAmount();
+    updateButtonState();
+  });
+});
+
+amountInput.addEventListener('input', () => { validateAmount(); updateButtonState(); });
+customInput.addEventListener('input', () => { validateCustom(); updateButtonState(); });
+
+/* ── Custom toggle ───────────────────────────────────────── */
+useCustom.addEventListener('change', () => {
+  customArea.classList.toggle('visible', useCustom.checked);
+  if (!useCustom.checked) {
+    customInput.classList.remove('error');
+    customError.classList.remove('visible');
+  }
+  updateButtonState();
+});
+
+/* ── Format switch (re-render without regenerating) ─────── */
+document.querySelectorAll('input[name="format"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    if (currentParagraphs.length > 0) {
+      renderOutput(currentParagraphs);
+    }
+  });
+});
+
+/* ── Render ──────────────────────────────────────────────── */
+function renderOutput(paragraphs) {
+  const format = getFormat();
+  const text   = formatOutput(paragraphs, format);
+  outputArea.value = text;
+
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const charCount = text.length;
+  outputMeta.textContent = paragraphs.length + ' paragraph' + (paragraphs.length !== 1 ? 's' : '')
+    + ' · ' + wordCount + ' words · ' + charCount + ' characters';
+}
+
+/* ── Generate ────────────────────────────────────────────── */
+function generate() {
+  if (!validateAmount() || !validateCustom()) return;
+
+  const mode         = getMode();
+  const amount       = parseInt(amountInput.value, 10);
+  const startLorem   = loremStart.checked;
+  const words        = useCustom.checked
+    ? parseCustomWords(customInput.value)
+    : LOREM_WORDS;
+
+  switch (mode) {
+    case 'paragraphs':
+      currentParagraphs = generateParagraphs(amount, words, startLorem);
+      break;
+    case 'words':
+      currentParagraphs = generateByWords(amount, words, startLorem);
+      break;
+    case 'characters':
+      currentParagraphs = generateByChars(amount, words, startLorem);
+      break;
+  }
+
+  renderOutput(currentParagraphs);
+}
+
+btnGenerate.addEventListener('click', generate);
+btnRegenerate.addEventListener('click', generate);
+
+/* ── Copy ────────────────────────────────────────────────── */
+async function copyText() {
+  const text = outputArea.value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  btnCopy.textContent = 'Copied!';
+  btnCopy.classList.add('copied');
+  setTimeout(() => {
+    btnCopy.textContent = 'Copy';
+    btnCopy.classList.remove('copied');
+  }, 1500);
+}
+
+btnCopy.addEventListener('click', copyText);
+
+/* ── Privacy banner ──────────────────────────────────────── */
+const privacyBanner = document.getElementById('privacy-banner');
+const dismissBtn    = document.getElementById('dismiss-banner');
+
+try {
+  if (localStorage.getItem('lip_banner') === '1') privacyBanner.style.display = 'none';
+} catch {}
+
+dismissBtn.addEventListener('click', () => {
+  privacyBanner.style.display = 'none';
+  try { localStorage.setItem('lip_banner', '1'); } catch {}
+});
+
+/* ── Expose for tests ─────────────────────────────────────── */
+window.__lip = {
+  LOREM_WORDS,
+  LOREM_START,
+  randomInt,
+  capitalize,
+  parseCustomWords,
+  generateSentence,
+  generateParagraph,
+  generateParagraphs,
+  generateByWords,
+  generateByChars,
+  formatOutput,
+};
+</script>
+
+</body>
+</html>
